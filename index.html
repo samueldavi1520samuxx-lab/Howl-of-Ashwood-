@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>GTA 3 Lobisomem — Noite em Ashwood</title>
+<title>Noite em Ashwood — Tsay Studios</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -13,13 +13,31 @@
   }
   canvas { display: block; position: fixed; inset: 0; z-index: 1; }
 
-  /* Tela inicial: barrinha e botão vermelho grande */
+  /* Tela inicial: intro -> barrinha -> botão vermelho grande */
   #bootScreen {
     position: fixed; inset: 0; z-index: 30;
     background: #070910;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    padding: 20px; text-align: center;
+  }
+  #introBox {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0; transition: opacity 0.6s ease;
+  }
+  #introBox.show { opacity: 1; }
+  #studioLine {
+    font-size: clamp(16px, 3vw, 22px);
+    font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+    color: #cbd5e1;
+  }
+  #gameTitleLine {
+    font-size: clamp(32px, 7vw, 58px);
+    font-weight: 900; letter-spacing: 0.06em;
+    color: #f8fafc;
+    text-shadow: 0 6px 24px rgba(220, 38, 38, 0.35);
   }
   #loadTrack {
+    display: none;
     width: min(340px, 82vw); height: 14px;
     background: #171d2c; border-radius: 999px; overflow: hidden;
     border: 1px solid #2d3852;
@@ -120,6 +138,10 @@
 <body>
 
 <div id="bootScreen">
+  <div id="introBox">
+    <div id="studioLine">Tsay Studios apresenta...</div>
+    <div id="gameTitleLine">Noite em Ashwood</div>
+  </div>
   <div id="loadTrack"><div id="loadBar"></div></div>
   <button id="playBig">PLAY</button>
 </div>
@@ -159,22 +181,29 @@
 <script type="module">
 import * as THREE from 'three';
 
-// --- Carregamento rápido ---
+// --- Intro: "Tsay Studios apresenta... Noite em Ashwood" -> Barrinha -> Botão PLAY ---
+const introBox = document.getElementById('introBox');
 const loadTrack = document.getElementById('loadTrack');
 const loadBar = document.getElementById('loadBar');
 const playBig = document.getElementById('playBig');
 const bootScreen = document.getElementById('bootScreen');
 
-let p = 0;
-const timer = setInterval(() => {
-  p = Math.min(100, p + 25);
-  loadBar.style.width = p + '%';
-  if (p >= 100) {
-    clearInterval(timer);
-    loadTrack.style.display = 'none';
-    playBig.style.display = 'block';
-  }
-}, 60);
+requestAnimationFrame(() => introBox.classList.add('show'));
+
+setTimeout(() => {
+  introBox.style.display = 'none';
+  loadTrack.style.display = 'block';
+  let p = 0;
+  const timer = setInterval(() => {
+    p = Math.min(100, p + 25);
+    loadBar.style.width = p + '%';
+    if (p >= 100) {
+      clearInterval(timer);
+      loadTrack.style.display = 'none';
+      playBig.style.display = 'block';
+    }
+  }, 60);
+}, 1800);
 
 // --- Motor Gráfico configurável (Baixo / Médio / Alto) ---
 const scene = new THREE.Scene();
@@ -252,7 +281,6 @@ ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
 
-// Malha de ruas estilo GTA 3 (avenidas principais em X = -32, 0, 32 e Z = -32, 0, 32)
 const roadMat = new THREE.MeshStandardMaterial({ color: 0x1c202a, roughness: 0.9 });
 const stripeMat = new THREE.MeshBasicMaterial({ color: 0xd9a738 });
 const roadCoords = [-32, 0, 32];
@@ -265,7 +293,6 @@ for (let i = 0; i < roadCoords.length; i++) {
   rEW.rotation.x = -Math.PI / 2; rEW.position.set(0, 0.02, c); rEW.receiveShadow = true;
   scene.add(rNS, rEW);
 
-  // Faixas centrais tracejadas
   for (let s = -95; s <= 95; s += 14) {
     if (Math.abs(s) < 7 || Math.abs(s - 32) < 6 || Math.abs(s + 32) < 6) continue;
     const stNS = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 5), stripeMat);
@@ -335,7 +362,6 @@ function buildPine(x, z, sc = 1) {
   addBoxCollider(x, z, 0.5 * sc, 0.5 * sc);
 }
 
-// Quarteirões entre as avenidas (-32, 0, 32)
 buildSchool(-16, -16);
 buildHouse(16, -16, 8.5, 4.8, 8.0, 0x7d6e5d, 0x4a211d);
 buildHouse(16, 16, 9.0, 5.0, 8.5, 0x87735c, 0x522720);
@@ -344,7 +370,6 @@ buildHouse(48, -16, 8.5, 4.8, 8.0, 0x73685e, 0x3d231e);
 buildHouse(48, 16, 9.0, 5.0, 8.5, 0x807264, 0x472821);
 buildHouse(-48, 16, 8.5, 4.6, 8.0, 0x69736b, 0x29362c);
 
-// Floresta ao redor da cidade
 for (let i = 0; i < 115; i++) {
   const a = i * 1.19;
   const r = 74 + (i % 6) * 12;
@@ -368,7 +393,6 @@ function createCar(bodyHex, roofHex) {
   cabin.position.set(0, 1.28, -0.2); cabin.castShadow = true;
   g.add(body, cabin);
 
-  // Faróis dianteiros (+Z) e lanternas traseiras (-Z)
   for (const s of [-1, 1]) {
     const hl = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.18, 0.08), lightMat);
     hl.position.set(s * 0.72, 0.66, 2.22);
@@ -856,7 +880,6 @@ function loop(now) {
 
   if (state.started) {
     if (state.inCarIndex >= 0) {
-      // Direção do carro estilo GTA 3
       const car = cars[state.inCarIndex];
       const maxSpd = running ? 26 : 18;
       if (throttle !== 0) {
@@ -880,7 +903,6 @@ function loop(now) {
         car.mesh.userData.wheels[w].rotation.x += car.speed * dt * 2.2;
       }
 
-      // Atropelar caçadores com o carro
       for (let i = 0; i < hunters.length; i++) {
         const h = hunters[i];
         if (h.hp > 0 && Math.abs(car.speed) > 6 && h.mesh.position.distanceTo(car.pos) < 2.6) {
@@ -893,7 +915,6 @@ function loop(now) {
       player.position.copy(car.pos);
       camYaw = THREE.MathUtils.lerp(camYaw, car.rot, dt * 3);
     } else {
-      // Jogador a pé
       camYaw += turn * 2.2 * dt;
       let mx = ((keys['KeyD'] || padInput.r) ? 1 : 0) - ((keys['KeyA'] || padInput.l) ? 1 : 0);
       let mz = ((keys['KeyS'] || padInput.b) ? 1 : 0) - ((keys['KeyW'] || padInput.f) ? 1 : 0);
@@ -928,7 +949,6 @@ function loop(now) {
       animatePlayer(dt, speed, moving, turn);
     }
 
-    // IA de caçadores
     for (let i = 0; i < hunters.length; i++) {
       const h = hunters[i];
       if (h.hp <= 0) continue;
@@ -961,7 +981,6 @@ function loop(now) {
     animateNpcs(dt);
   }
 
-  // Câmera em terceira pessoa (mais afastada no carro)
   const distCam = state.inCarIndex >= 0 ? 8.5 : 5.6;
   const target = new THREE.Vector3(player.position.x, player.position.y + (state.inCarIndex >= 0 ? 1.8 : 1.4), player.position.z);
   const offset = new THREE.Vector3(
