@@ -27,11 +27,14 @@ canvas{display:block;position:fixed;inset:0}
 #dp button{font:inherit;font-size:20px;width:58px;height:58px;border-radius:14px;border:2px solid #9fb8e8;background:#101830cc;color:var(--ink);touch-action:none}#dp button:active{background:#e8b84a;color:#000}
 #cp{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 3px);transform:translateX(-50%);font-size:11px;opacity:.55;pointer-events:none;z-index:2;text-shadow:0 1px 3px #000;white-space:nowrap}
 #fl{position:fixed;inset:0;background:var(--blood);opacity:0;pointer-events:none;transition:opacity .25s;z-index:2}
-#scr{position:fixed;z-index:10;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 25%,#1b2748 0,#070a14 70%)}
-#scr h1{font-size:clamp(44px,11vw,100px);letter-spacing:.12em;margin:0;font-weight:400}
+#scr{position:fixed;z-index:10;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#070a14}
+#scr h1{font-size:clamp(44px,11vw,92px);letter-spacing:.12em;margin:0;font-weight:400}
 #scr p{max-width:600px;line-height:1.55;color:#aab6d3}.k{font-size:13px;color:#8895b5}
-#go,#gt{font:inherit;font-size:20px;padding:12px 36px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer}
-#go:disabled,#gt:disabled{opacity:.5}#go:focus-visible{outline:3px solid #9fb8e8}
+#ldWrap{width:min(360px,82vw);height:12px;border-radius:6px;background:#1c2438;overflow:hidden;margin:18px auto 10px;border:1px solid #384666}
+#ldBar{height:100%;width:0%;background:#d92626;transition:width .12s linear}
+#go{display:none;font:inherit;font-weight:700;font-size:26px;letter-spacing:.08em;padding:18px 64px;border-radius:10px;border:2px solid #ff5252;background:#c91f1f;color:#fff;cursor:pointer;box-shadow:0 0 24px rgba(201,31,31,.45)}
+#go:hover{background:#e02626}
+#go:focus-visible{outline:3px solid #9fb8e8}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","cannon-es":"https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
@@ -42,14 +45,21 @@ canvas{display:block;position:fixed;inset:0}
 <div id="bt"><button id="tH">Howl</button><button id="tP">Pack</button><button id="tE">Use</button><button id="tT">Change</button><button id="tR">Run</button><button id="tJ">Jump</button><button id="tC">Claw</button></div>
 <div id="bw">&#9728;<input type="range" id="br2" min=".6" max="2.8" step=".05" value="1.6" aria-label="Brightness"></div>
 <div id="cp">Howl of Ashwood - Original Prototype</div>
-<div id="scr"><h1>HOWL</h1><h2 style="margin:0 0 6px;font-weight:400;letter-spacing:.3em">ASHWOOD RIDGE</h2><p id="sub">You are Rowan, a student carrying a primal spirit in the pines. The Cinder Wardens patrol the valley. Evade, free captives, and turn the hunt.</p>
-<button id="go" disabled>Loading...</button> <button id="gt" disabled>Character test</button><pre id="err" style="color:#ff8a8a;white-space:pre-wrap;max-width:90vw;font-size:13px"></pre>
-<p class="k">Graphics <select id="gq"><option value="low">Low</option><option value="med" selected>Medium</option><option value="high">High (ambient occlusion)</option></select></p>
-<p class="k">Brightness <input type="range" id="br" min=".6" max="2.8" step=".05" value="1.6" aria-label="Brightness"></p>
-<p class="k">Optional realistic models (.glb, no Draco): <label>Human <input type="file" id="fh" accept=".glb"></label> <label>Wolf <input type="file" id="fw" accept=".glb"></label> <span id="lm"></span></p>
-<p class="k">Human animations (select several .glb named idle, walk, run, jump, attack): <input type="file" id="fx" accept=".glb" multiple></p>
-<p class="k">Skin textures (4K): <label>Albedo <input type="file" id="fa" accept="image/*"></label> <label>Normal <input type="file" id="fn" accept="image/*"></label></p>
-<p class="k">WASD move · Shift run · J jump (wolf: double-leap onto roofs) · Space claw (wolf) · T transform · E free captive · mouse / arrows look (click to lock mouse)<br>Wardens only suspect wolves, or humans who get too close. Rage 100 forces the change.<br>All abilities are unlocked from the start: Wolf Run, Howl (H), Pack Call (C) and Primal Shift.<br>Phone: drag the left side to move, drag the right side to look, and use the buttons.</p></div>
+<div id="scr">
+  <h1>HOWL</h1>
+  <h2 style="margin:0 0 6px;font-weight:400;letter-spacing:.3em">ASHWOOD RIDGE</h2>
+  <p id="sub">You are Rowan, a student carrying a primal spirit through pine woods, houses, and the ridge school. The Cinder Wardens patrol the roads.</p>
+  <div id="ldWrap"><div id="ldBar"></div></div>
+  <div id="ldTxt" class="k">Loading 0%</div>
+  <button id="go">PLAY</button>
+  <pre id="err" style="color:#ff8a8a;white-space:pre-wrap;max-width:90vw;font-size:13px"></pre>
+  <p class="k">Graphics <select id="gq"><option value="low">Low</option><option value="med" selected>Medium</option><option value="high">High (ambient occlusion)</option></select></p>
+  <p class="k">Brightness <input type="range" id="br" min=".6" max="2.8" step=".05" value="1.6" aria-label="Brightness"></p>
+  <p class="k">Optional realistic models (.glb, no Draco): <label>Human <input type="file" id="fh" accept=".glb"></label> <label>Wolf <input type="file" id="fw" accept=".glb"></label> <span id="lm"></span></p>
+  <p class="k">Human animations (select several .glb named idle, walk, run, jump, attack): <input type="file" id="fx" accept=".glb" multiple></p>
+  <p class="k">Skin textures (4K): <label>Albedo <input type="file" id="fa" accept="image/*"></label> <label>Normal <input type="file" id="fn" accept="image/*"></label></p>
+  <p class="k">WASD move · Shift run · J jump · Space claw · T toggle claws/yellow eyes/facial fur · E free captive · mouse / arrows look</p>
+</div>
 <script type="module" onerror="showErr('Could not load Three.js r160 from the CDN. Check your connection.')">
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -71,15 +81,15 @@ R.toneMapping=T.ACESFilmicToneMapping;
 R.toneMappingExposure=1.6;
 document.body.prepend(R.domElement);
 
-const S=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.1,400);
+const S=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.1,450);
 let composer;
 const rs=()=>{R.setSize(innerWidth,innerHeight);composer&&composer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};
 addEventListener('resize',rs);rs();
 
-const hemi=new T.HemisphereLight(0xbcd2ff,0x6a6a55,.9),sun=new T.DirectionalLight(0xffffff,1.2);
-sun.position.set(-60,50,-40);sun.castShadow=true;
+const hemi=new T.HemisphereLight(0xbcd2ff,0x4a5a3a,.95),sun=new T.DirectionalLight(0xffffff,1.25);
+sun.position.set(-60,55,-40);sun.castShadow=true;
 sun.shadow.mapSize.set(4096,4096);
-Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,far:200});
+Object.assign(sun.shadow.camera,{left:-85,right:85,top:85,bottom:-85,far:240});
 S.add(hemi,sun,sun.target,new T.AmbientLight(0xffffff,.6));
 
 const skyM=new T.ShaderMaterial({
@@ -88,8 +98,8 @@ const skyM=new T.ShaderMaterial({
   vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform vec3 top,bot;varying vec3 p;void main(){gl_FragColor=vec4(mix(bot,top,smoothstep(0.,.5,normalize(p).y)),1.);}'
 });
-const sky=new T.Mesh(new T.SphereGeometry(350,24,16),skyM);
-S.add(sky);S.fog=new T.FogExp2(0x1b2236,.007);
+const sky=new T.Mesh(new T.SphereGeometry(380,24,16),skyM);
+S.add(sky);S.fog=new T.FogExp2(0x1b2236,.0055);
 
 const ENV=(()=>{try{
   const pm=new T.PMREMGenerator(R),es=new T.Scene();
@@ -107,7 +117,7 @@ const blurPass=new ShaderPass({
 });
 composer=new EffectComposer(R);
 composer.addPass(new RenderPass(S,cam));
-const bloomPass=new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.45,.6,.88);
+const bloomPass=new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.35,.5,.92);
 composer.addPass(bloomPass);
 composer.addPass(blurPass);
 
@@ -126,7 +136,7 @@ world.broadphase=new CANNON.SAPBroadphase(world);
 const gp=new CANNON.Body({mass:0,shape:new CANNON.Plane()});
 gp.quaternion.setFromEuler(-Math.PI/2,0,0);world.addBody(gp);
 const pb=new CANNON.Body({mass:70,shape:new CANNON.Sphere(.7),fixedRotation:true,linearDamping:.05});
-pb.position.set(0,1,0);world.addBody(pb);
+pb.position.set(0,1.2,24);world.addBody(pb);
 
 let onG=0,dj=1,phys=[],shake=0;
 const QS={low:{pr:1,sh:1024,bl:0,fx:0,tr:120,gr:1500},med:{pr:1.5,sh:2048,bl:1,fx:1,tr:200,gr:5000},high:{pr:2,sh:4096,bl:1,fx:1,tr:250,gr:10000}};
@@ -144,20 +154,14 @@ function applyQ(k){
   }).catch(()=>showErr('Ambient occlusion module could not load; continuing without it.'));
   if(gtao)gtao.enabled=k==='high';
 }
-function addBox(x,y,z,w,h,d){
-  const b=new CANNON.Body({mass:0,shape:new CANNON.Box(new CANNON.Vec3(w/2,h/2,d/2))});
-  b.position.set(x,y,z);world.addBody(b);phys.push(b);
-  const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:0x2b3244,roughness:.85}));
-  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;S.add(m);
-}
+
 const P={hp:100,rg:15,ct:85,tf:0,wolf:false,jp:0,atk:0};
 function jump(){
-  if(P.tf)return;
   if(onG>0){if(!P.wolf){if(!(P.jp>0))P.jp=.14;return}pb.velocity.y=12.3;onG=0}
-  else if(P.wolf&&dj>0){dj--;pb.velocity.y=12;shake=.15}
+  else if(P.wolf&&dj>0){dj--;pb.velocity.y=12;shake=.12}
 }
 
-// smoke + transformation shell
+// smoke particles
 const c2=document.createElement('canvas');c2.width=c2.height=64;
 {const x=c2.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}
 const smokeT=new T.CanvasTexture(c2),smoke=[];
@@ -170,15 +174,9 @@ for(let i=0;i<34;i++){
 const sunG=new T.Sprite(new T.SpriteMaterial({map:smokeT,color:0xffcf8a,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false}));
 sunG.position.set(-230,150,-150);sunG.scale.set(190,190,1);sky.add(sunG);
 for(let i=0;i<40;i++){
-  const s=new T.Sprite(new T.SpriteMaterial({map:smokeT,color:0x9aa0b4,transparent:true,opacity:0,depthWrite:false}));
+  const s=new T.Sprite(new T.SpriteMaterial({map:smokeT,color:0x2a2d36,transparent:true,opacity:0,depthWrite:false}));
   s.userData={l:0,v:new T.Vector3()};S.add(s);smoke.push(s);
 }
-const shell=new T.Mesh(new T.SphereGeometry(1.7,24,16),new T.ShaderMaterial({
-  transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uI:{value:0},uT:{value:0}},
-  vertexShader:'varying vec3 n;varying vec3 v;void main(){n=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
-  fragmentShader:'uniform float uI,uT;varying vec3 n;varying vec3 v;void main(){float f=pow(1.-abs(dot(n,v)),2.)*(.6+.4*sin(uT*30.+n.y*9.));gl_FragColor=vec4(1.,.65,.15,1.)*f*uI;}'
-}));
-shell.visible=false;S.add(shell);
 
 // models
 let HT=null,WT=null;const MIX=[];
@@ -228,14 +226,7 @@ function inst(t,sc){
   }
   const ms=[];c.traverse(o=>{if(o.morphTargetDictionary)ms.push(o)});g.userData.M=ms;return g;
 }
-function animTo(g,role){
-  const A=g.userData&&g.userData.A;if(!A||A.cur===role)return;
-  const old=A.acts[A.cur];if(A.cur==='attack'&&old&&old.isRunning()&&role!=='attack')return;
-  const nw=A.acts[role]||A.acts.idle;A.cur=role;if(nw===old)return;
-  nw.reset().play();if(old)old.crossFadeTo(nw,.2,false);
-}
 
-// ===== Original fictional human (procedural, jointed). Not a scan of any real person. =====
 const TX={};
 function mkTex(k,f,w=256,h=256){
   if(TX[k])return TX[k];
@@ -258,6 +249,7 @@ function faceGeo(){
   }
   g.computeVertexNormals();return g;
 }
+
 function makeHuman(o={}){
   const jc=o.jacket??0x2a2a2d,pc=o.pants??0x3a4658,sc=o.shirt??0x707074;
   const lea=mkTex('lea',(x,w,h)=>{x.fillStyle='#9a9a9a';x.fillRect(0,0,w,h);for(let i=0;i<400;i++){x.strokeStyle=`rgba(255,255,255,${Math.random()*.14})`;x.beginPath();const a=Math.random()*w,b=Math.random()*h;x.moveTo(a,b);x.lineTo(a+Math.random()*30-15,b+Math.random()*30-15);x.stroke()}});
@@ -265,10 +257,17 @@ function makeHuman(o={}){
   const irisT=mkTex('iris',(x,w,h)=>{x.fillStyle='#eeebe6';x.fillRect(0,0,w,h);x.fillStyle='#f3d2ca';for(let i=0;i<40;i++)x.fillRect(Math.random()*w,Math.random()*h,8,1);const g=x.createRadialGradient(64,64,2,64,64,19);g.addColorStop(0,'#14100c');g.addColorStop(.3,'#3a2414');g.addColorStop(.75,'#5a3a1e');g.addColorStop(1,'#1c120a');x.fillStyle=g;x.beginPath();x.arc(64,64,19,0,6.3);x.fill();x.fillStyle='#000';x.beginPath();x.arc(64,64,6,0,6.3);x.fill()},256,128);
   const M=(c,m,rg,mt)=>new T.MeshStandardMaterial({color:c,map:m,roughness:rg,metalness:mt||0,envMap:ENV,envMapIntensity:.6,side:T.DoubleSide});
   const mLea=M(jc,lea,.5,.05),mDen=M(pc,den,.85),mShirt=M(sc,null,.9),mBoot=M(0x1c1c1e,lea,.55),mHair=new T.MeshStandardMaterial({color:0x1b1410,roughness:.6}),mLip=new T.MeshStandardMaterial({color:0xb46a62,roughness:.5});
+
+  const mYellowEye=new T.MeshStandardMaterial({color:0xffd426,emissive:0xffb800,emissiveIntensity:1.5,roughness:.2});
+  const mFaceFur=new T.MeshStandardMaterial({color:0x2b241e,roughness:.92});
+  const mClaw=new T.MeshStandardMaterial({color:0x18181c,roughness:.35,metalness:.25});
+
   const root=new T.Group(),body=new T.Group(),J={root:body},U=root.userData;root.add(body);
+  const primalParts=[];
   const part=(par,geo,mat,x,y,z,rx,ry,rz,sx,sy,sz)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);if(rx||ry||rz)m.rotation.set(rx||0,ry||0,rz||0);if(sx)m.scale.set(sx,sy,sz);m.castShadow=true;par.add(m);return m};
   const joint=(par,n,x,y,z)=>{const g=new T.Group();g.position.set(x,y,z);par.add(g);J[n]=g;return g};
   const cap=(r,l)=>new T.CapsuleGeometry(r,l,6,16);
+
   for(const sd of[-1,1]){
     const n=sd<0?'L':'R';
     const hip=joint(body,'hip'+n,sd*.09,.99,0),knee=joint(hip,'knee'+n,0,-.45,0),ank=joint(knee,'ank'+n,0,-.43,0);
@@ -282,8 +281,10 @@ function makeHuman(o={}){
   part(spine,cap(.15,.22),mShirt,0,.27,0,0,0,0,1.1,1,.78);
   part(spine,new T.CylinderGeometry(.176,.152,.5,28,1,true,.35,6.28-.7),mLea,0,.27,0,0,0,0,1.12,1,.8);
   part(spine,new T.TorusGeometry(.075,.03,10,20),mLea,0,.53,-.005,Math.PI/2);
+
   const neck=joint(spine,'neck',0,.5,0);part(neck,new T.CylinderGeometry(.045,.052,.12,16),SKIN,0,.04,0);
   const head=joint(neck,'head',0,.15,.01);part(head,faceGeo(),SKIN,0,.07,0);
+
   for(const sd of[-1,1]){
     const n=sd<0?'L':'R';
     part(head,new T.SphereGeometry(.0125,24,18),new T.MeshPhysicalMaterial({map:irisT,roughness:.15,clearcoat:1,clearcoatRoughness:.05}),sd*.033,.095,.082);
@@ -291,54 +292,38 @@ function makeHuman(o={}){
     J['lid'+n]=part(head,new T.SphereGeometry(.0145,16,12,0,6.3,0,2.3),SKIN,sd*.033,.095,.082,-1.15,0,0);
     J['brow'+n]=part(head,new T.BoxGeometry(.05,.0085,.012),mHair,sd*.036,.132,.085,0,0,sd*-.08);
     part(head,new T.SphereGeometry(.012,12,10),SKIN,sd*.079,.075,-.005,0,0,0,.55,2.2,1.3);
+
+    const yEye=part(head,new T.SphereGeometry(.0135,16,12),mYellowEye,sd*.033,.095,.084);
+    yEye.visible=false;primalParts.push(yEye);
+
+    const cheekFur=part(head,new T.ConeGeometry(.024,.065,7),mFaceFur,sd*.056,.032,.048,1.15,0,sd*-.45);
+    cheekFur.visible=false;primalParts.push(cheekFur);
+
+    const jawFur=part(head,new T.ConeGeometry(.018,.048,6),mFaceFur,sd*.034,.005,.068,1.35,0,sd*-.25);
+    jawFur.visible=false;primalParts.push(jawFur);
   }
+
   J.mouth=part(head,new T.SphereGeometry(.02,18,10),mLip,0,.0,.09,0,0,0,1.6,.38,.55);
   part(head,new T.SphereGeometry(.0235,16,12),SKIN,0,.04,.1,0,0,0,.9,.7,1.1);
   const hair=new T.SphereGeometry(.102,32,20,0,6.3,0,1.55);
   const hc=part(head,hair,mHair,0,.075,-.006,-.18);hc.add(furMesh(hair,0x1b1410,.012));
   for(let k=0;k<7;k++)part(head,cap(.012,.05),mHair,-.05+k*.0165,.168,.062,1.2,0,(k-3)*.07);
+
   for(const sd of[-1,1]){
     const n=sd<0?'L':'R';
     const sh=joint(spine,'sh'+n,sd*.205,.46,0);part(sh,new T.SphereGeometry(.06,16,12),mLea,0,0,0);part(sh,cap(.054,.2),mLea,0,-.14,0);
     const el=joint(sh,'el'+n,0,-.29,0);part(el,cap(.047,.19),mLea,0,-.12,0);
     const hd=joint(el,'hd'+n,0,-.27,0);part(hd,new T.BoxGeometry(.075,.09,.03),SKIN,0,-.04,0);
-    for(let f=0;f<4;f++)part(hd,cap(.0085,.055),SKIN,(f-1.5)*.017,-.115,0);
+    for(let f=0;f<4;f++){
+      part(hd,cap(.0085,.055),SKIN,(f-1.5)*.017,-.115,0);
+      const claw=part(hd,new T.ConeGeometry(.007,.065,6),mClaw,(f-1.5)*.017,-.168,.012,Math.PI,0,0);
+      claw.visible=false;primalParts.push(claw);
+    }
     part(hd,cap(.01,.04),SKIN,sd*-.045,-.05,.012,0,0,sd*.6);
   }
   J.shL.rotation.z=.07;J.shR.rotation.z=-.07;
-  U.J=J;U.E=[1.78,.1];root.traverse(m=>{if(m.isMesh)m.receiveShadow=true});return root;
-}
-
-function makeWolf(o={}){
-  const fc=o.fur??0x242830,mc=o.mane??0x14171d,ec=o.eye??0xffa826;
-  const mFur=new T.MeshStandardMaterial({color:fc,roughness:.85,envMap:ENV,envMapIntensity:.4});
-  const mMane=new T.MeshStandardMaterial({color:mc,roughness:.9,envMap:ENV,envMapIntensity:.3});
-  const mEye=new T.MeshStandardMaterial({color:ec,emissive:ec,emissiveIntensity:2.2});
-  const root=new T.Group(),body=new T.Group(),J={root:body};root.add(body);
-  const part=(par,geo,mat,x,y,z,rx,ry,rz,sx,sy,sz)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);if(rx||ry||rz)m.rotation.set(rx||0,ry||0,rz||0);if(sx)m.scale.set(sx,sy,sz);m.castShadow=true;par.add(m);return m};
-  const joint=(par,n,x,y,z)=>{const g=new T.Group();g.position.set(x,y,z);par.add(g);J[n]=g;return g};
-  const spine=joint(body,'spine',0,.85,0);
-  part(spine,new T.CapsuleGeometry(.24,.65,6,14),mFur,0,.05,0,Math.PI/2.15,0,0,1.05,1,1.15);
-  part(spine,new T.CapsuleGeometry(.28,.35,6,12),mMane,0,.16,.28,Math.PI/2.4,0,0,1.15,1.1,1.2);
-  const neck=joint(spine,'neck',0,.24,.45);
-  part(neck,new T.CapsuleGeometry(.15,.25,6,10),mMane,0,.08,.1,Math.PI/3.2,0,0);
-  const head=joint(neck,'head',0,.18,.18);
-  part(head,new T.BoxGeometry(.24,.2,.26),mFur,0,.04,.08);
-  part(head,new T.BoxGeometry(.15,.13,.26),mFur,0,0,.25);
-  for(const sd of[-1,1]){
-    part(head,new T.ConeGeometry(.055,.16,6),mMane,sd*.085,.17,.02,0,0,sd*-.18);
-    part(head,new T.SphereGeometry(.024,10,8),mEye,sd*.07,.065,.18);
-  }
-  const tail=joint(spine,'tail',0,.06,-.45);
-  part(tail,new T.CapsuleGeometry(.07,.45,5,10),mMane,0,-.06,-.24,Math.PI/2.5,0,0);
-  for(const sd of[-1,1]){
-    const n=sd<0?'L':'R';
-    const sh=joint(spine,'sh'+n,sd*.2,.02,.32);part(sh,new T.CapsuleGeometry(.065,.34,5,10),mFur,0,-.18,0);
-    const el=joint(sh,'el'+n,0,-.36,0);part(el,new T.CapsuleGeometry(.05,.32,5,10),mFur,0,-.16,0);
-    const hip=joint(body,'hip'+n,sd*.19,.76,-.34);part(hip,new T.CapsuleGeometry(.08,.36,5,10),mFur,0,-.18,0);
-    const knee=joint(hip,'knee'+n,0,-.36,0);part(knee,new T.CapsuleGeometry(.055,.34,5,10),mFur,0,-.17,0);
-  }
-  root.userData.J=J;root.userData.E=[1.4,.1];
+  U.J=J;U.E=[1.78,.1];U.primalParts=primalParts;
+  U.setPrimal=on=>{for(const p of primalParts)p.visible=!!on};
   root.traverse(m=>{if(m.isMesh)m.receiveShadow=true});
   return root;
 }
@@ -448,15 +433,83 @@ function animProc(g,dt,Bv,yaw,air,atk,turn){
   }
   const sy=-(.05+.1*rs)*c*(mvg?1:0)+tw*.55+(turn||0)*.3,pitch=.04+.26*rs*(mvg?1:0)+.14*u.land+.1*cr-.25*hr;
   J.spine.rotation.set(pitch,sy,-(turn||0)*.18);
-  if(J.tail)J.tail.rotation.y=Math.sin(u.t*7+ph)*.35;
 }
 
-// world props & wardens
-addBox(-14,2,-18,8,4,8);addBox(16,3,-24,10,6,8);addBox(20,1.5,14,7,3,7);addBox(-22,2.5,16,8,5,8);
+// ===== MAP: Ground, Roads, School, Houses & Pine Forests =====
+const groundMesh=new T.Mesh(new T.PlaneGeometry(420,420,1,1),new T.MeshStandardMaterial({color:0x2d3f2b,roughness:.95}));
+groundMesh.rotation.x=-Math.PI/2;groundMesh.receiveShadow=true;S.add(groundMesh);
+
+const roadMat=new T.MeshStandardMaterial({color:0x252934,roughness:.9});
+const roadNS=new T.Mesh(new T.PlaneGeometry(9,240),roadMat);roadNS.rotation.x=-Math.PI/2;roadNS.position.set(0,.02,0);roadNS.receiveShadow=true;S.add(roadNS);
+const roadEW=new T.Mesh(new T.PlaneGeometry(240,9),roadMat);roadEW.rotation.x=-Math.PI/2;roadEW.position.set(0,.02,0);roadEW.receiveShadow=true;S.add(roadEW);
+
+function makeHouse(x,z,w,h,d,wallCol=0x8d7b68,roofCol=0x5a2824){
+  const g=new T.Group();g.position.set(x,0,z);
+  const body=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:wallCol,roughness:.85}));
+  body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);
+  const roof=new T.Mesh(new T.ConeGeometry(Math.hypot(w,d)*.62,h*.65,4),new T.MeshStandardMaterial({color:roofCol,roughness:.8}));
+  roof.position.y=h+h*.32;roof.rotation.y=Math.PI/4;roof.castShadow=true;g.add(roof);
+  const winMat=new T.MeshStandardMaterial({color:0xffe29a,emissive:0xffb84d,emissiveIntensity:.45,roughness:.2});
+  for(const sx of[-1,1]){
+    const win=new T.Mesh(new T.BoxGeometry(.12,h*.26,d*.22),winMat);
+    win.position.set(sx*(w/2+.04),h*.55,0);g.add(win);
+  }
+  S.add(g);
+  const b=new CANNON.Body({mass:0,shape:new CANNON.Box(new CANNON.Vec3(w/2,h/2,d/2))});
+  b.position.set(x,h/2,z);world.addBody(b);phys.push(b);
+}
+
+function makeSchool(x,z){
+  const g=new T.Group();g.position.set(x,0,z);
+  const main=new T.Mesh(new T.BoxGeometry(24,8.5,14),new T.MeshStandardMaterial({color:0x9c463b,roughness:.82}));
+  main.position.y=4.25;main.castShadow=true;main.receiveShadow=true;g.add(main);
+  const trim=new T.Mesh(new T.BoxGeometry(24.6,1.1,14.6),new T.MeshStandardMaterial({color:0xd8d2c5,roughness:.75}));
+  trim.position.y=8.7;trim.castShadow=true;g.add(trim);
+  const tower=new T.Mesh(new T.BoxGeometry(6,13,6),new T.MeshStandardMaterial({color:0x863b32,roughness:.82}));
+  tower.position.set(0,6.5,-2);tower.castShadow=true;g.add(tower);
+  const spire=new T.Mesh(new T.ConeGeometry(5,4.5,4),new T.MeshStandardMaterial({color:0x2a3648,roughness:.7}));
+  spire.position.set(0,15.2,-2);spire.rotation.y=Math.PI/4;spire.castShadow=true;g.add(spire);
+  const winMat=new T.MeshStandardMaterial({color:0x9bd0ff,emissive:0x3b6e9c,emissiveIntensity:.35,roughness:.15});
+  for(let i=-3;i<=3;i++){
+    if(i===0)continue;
+    const w1=new T.Mesh(new T.BoxGeometry(1.6,2.2,.2),winMat);w1.position.set(i*3,3.2,7.05);g.add(w1);
+    const w2=new T.Mesh(new T.BoxGeometry(1.6,2.2,.2),winMat);w2.position.set(i*3,6.6,7.05);g.add(w2);
+  }
+  S.add(g);
+  const b1=new CANNON.Body({mass:0,shape:new CANNON.Box(new CANNON.Vec3(12,4.25,7))});
+  b1.position.set(x,4.25,z);world.addBody(b1);phys.push(b1);
+  const b2=new CANNON.Body({mass:0,shape:new CANNON.Box(new CANNON.Vec3(3,6.5,3))});
+  b2.position.set(x,6.5,z-2);world.addBody(b2);phys.push(b2);
+}
+
+makeSchool(-24,-28);
+makeHouse(20,-20,9,5,9,0x8d7b68,0x5a2824);
+makeHouse(34,-22,8,4.5,8,0x7c8a99,0x374151);
+makeHouse(22,18,10,5.2,8.5,0x9b856b,0x633229);
+makeHouse(-24,22,9,4.8,9,0x85786c,0x4b2c26);
+makeHouse(38,24,8.5,4.6,8,0x8f8274,0x523028);
+
+const trunkMat=new T.MeshStandardMaterial({color:0x4a3222,roughness:.95});
+const foliageMat=new T.MeshStandardMaterial({color:0x1e4628,roughness:.88});
+function addTree(x,z,sc=1){
+  const t=new T.Group();t.position.set(x,0,z);t.scale.setScalar(sc);
+  const tr=new T.Mesh(new T.CylinderGeometry(.25,.38,2.2,7),trunkMat);tr.position.y=1.1;tr.castShadow=true;t.add(tr);
+  const c1=new T.Mesh(new T.ConeGeometry(1.9,3.2,8),foliageMat);c1.position.y=3.1;c1.castShadow=true;t.add(c1);
+  const c2=new T.Mesh(new T.ConeGeometry(1.45,2.8,8),foliageMat);c2.position.y=4.8;c2.castShadow=true;t.add(c2);
+  S.add(t);
+  const b=new CANNON.Body({mass:0,shape:new CANNON.Cylinder(.4*sc,.5*sc,4.5*sc,6)});
+  b.position.set(x,2.25*sc,z);world.addBody(b);phys.push(b);
+}
+for(let i=0;i<75;i++){
+  const ang=i*.73,rad=48+(i%5)*14;
+  const tx=Math.cos(ang)*rad,tz=Math.sin(ang)*rad;
+  if(Math.abs(tx)<6||Math.abs(tz)<6)continue;
+  addTree(tx,tz,.85+(i%4)*.25);
+}
 
 const wardens=[];
 for(let i=0;i<5;i++){
-  const ang=i/5*Math.PI*2,rad=22+i*4;
+  const ang=i/5*Math.PI*2,rad=18+i*4;
   const wMesh=makeHuman({jacket:0x4a1e22,pants:0x22252c,shirt:0x8a7d6b});
   wMesh.position.set(Math.cos(ang)*rad,0,Math.sin(ang)*rad);
   S.add(wMesh);
@@ -466,22 +519,20 @@ for(let i=0;i<5;i++){
 const captives=[];
 for(let i=0;i<3;i++){
   const cm=makeHuman({jacket:0x2f4858,pants:0x363b42,shirt:0xc8cfd8});
-  cm.position.set((i-1)*14,0,-34);
+  cm.position.set((i-1)*10-20,0,-16);
   S.add(cm);
   captives.push({mesh:cm,freed:false});
 }
 
-const playerHuman=makeHuman({jacket:0x2a2a2d,pants:0x3a4658,shirt:0x707074});
-const playerWolf=makeWolf({fur:0x242830,mane:0x14171d,eye:0xffa826});
-playerWolf.visible=false;
-S.add(playerHuman,playerWolf);
+const player=makeHuman({jacket:0x2a2a2d,pants:0x3a4658,shirt:0x707074});
+S.add(player);
 
 // input
 const keys={};
 addEventListener('keydown',e=>{
   keys[e.code]=true;
   if(e.code==='Space')clawAttack();
-  if(e.code==='KeyT')toggleTransform();
+  if(e.code==='KeyT')togglePrimal();
   if(e.code==='KeyJ')jump();
   if(e.code==='KeyE')freeCaptive();
   if(e.code==='KeyH')howl();
@@ -501,7 +552,6 @@ addEventListener('mousemove',e=>{
   pitch=cl(pitch+e.movementY*.0025,-.25,.95);
 });
 
-// touch support
 const isTouch='ontouchstart' in window||navigator.maxTouchPoints>0;
 if(isTouch){$('tc').style.display='block';$('bt').style.display='grid';$('dp').style.display='grid'}
 let joyVec=[0,0],joyId=null,lookId=null,lastLX=0,lastLY=0;
@@ -542,7 +592,7 @@ addEventListener('touchend',e=>{for(const t of e.changedTouches)if(t.identifier=
 $('tH').onclick=()=>howl();
 $('tP').onclick=()=>packCall();
 $('tE').onclick=()=>freeCaptive();
-$('tT').onclick=()=>toggleTransform();
+$('tT').onclick=()=>togglePrimal();
 $('tJ').onclick=()=>jump();
 $('tC').onclick=()=>clawAttack();
 let mobileRun=false;
@@ -552,27 +602,22 @@ $('tR').ontouchend=()=>mobileRun=false;
 let msgTimer=0;
 function say(txt,sec=2.4){$('msg').textContent=txt;msgTimer=sec}
 
-function spawnSmoke(pos,count=14){
+function spawnSmoke(pos,count=10){
   for(let i=0;i<count;i++){
     const s=smoke.find(x=>x.userData.l<=0);if(!s)break;
     s.position.copy(pos);s.position.y+=.8;
-    s.userData.l=.6+Math.random()*.5;
-    s.userData.v.set((Math.random()-.5)*4,1.5+Math.random()*3,(Math.random()-.5)*4);
-    s.material.opacity=.7;s.scale.setScalar(1.4);
+    s.userData.l=.5+Math.random()*.35;
+    s.userData.v.set((Math.random()-.5)*3,1.2+Math.random()*2,(Math.random()-.5)*3);
+    s.material.opacity=.45;s.scale.setScalar(1.1);
   }
 }
 
-function toggleTransform(){
-  if(P.tf>0)return;
-  P.tf=.55;shell.visible=true;
-  spawnSmoke(pb.position,22);
-  setTimeout(()=>{
-    P.wolf=!P.wolf;
-    playerHuman.visible=!P.wolf;
-    playerWolf.visible=P.wolf;
-    camDist=P.wolf?6.8:5.2;
-    say(P.wolf?'Primal form unleashed!':'Back to human form.',1.8);
-  },240);
+// Instant toggle with no animation and no screen brightening: claws, yellow eyes, and facial fur only
+function togglePrimal(){
+  P.wolf=!P.wolf;
+  P.tf=P.wolf?1:0;
+  if(player.userData.setPrimal)player.userData.setPrimal(P.wolf);
+  say(P.wolf?'Yellow eyes, face fur & claws active.':'Primal traits off.',1.6);
 }
 
 function clawAttack(){
@@ -590,7 +635,7 @@ function clawAttack(){
 }
 
 function howl(){
-  shake=.25;P.rg=cl(P.rg+12,0,100);spawnSmoke(pb.position,16);
+  shake=.2;P.rg=cl(P.rg+12,0,100);spawnSmoke(pb.position,10);
   for(const w of wardens){
     if(w.hp>0&&w.pos.distanceTo(pb.position)<18){w.alert=Math.max(w.alert,4);hitReact(w.mesh)}
   }
@@ -600,7 +645,7 @@ function howl(){
 function packCall(){
   if(P.ct<15)return;
   P.ct=cl(P.ct-15,0,100);P.hp=cl(P.hp+15,0,100);
-  spawnSmoke(pb.position,12);
+  spawnSmoke(pb.position,8);
   say('Pack spirit restores vitality.',1.8);
 }
 
@@ -615,7 +660,6 @@ function freeCaptive(){
   say('Move closer to a captive to free them (E).',1.6);
 }
 
-// optional GLB & texture loaders
 const gltfLoader=new GLTFLoader();
 $('fh').onchange=e=>{const f=e.target.files[0];if(!f)return;gltfLoader.load(URL.createObjectURL(f),g=>{HT=g;$('lm').textContent='Human GLB ready'})};
 $('fw').onchange=e=>{const f=e.target.files[0];if(!f)return;gltfLoader.load(URL.createObjectURL(f),g=>{WT=g;$('lm').textContent='Wolf GLB ready'})};
@@ -625,77 +669,73 @@ $('br').oninput=e=>{const v=parseFloat(e.target.value);R.toneMappingExposure=v;$
 $('br2').oninput=e=>{const v=parseFloat(e.target.value);R.toneMappingExposure=v;$('br').value=v};
 $('gq').onchange=e=>applyQ(e.target.value);
 
-function startGame(testMode=false){
+function startGame(){
   $('scr').style.display='none';
   applyQ($('gq').value);
-  pb.position.set(0,1.2,testMode?6:16);pb.velocity.set(0,0,0);
+  pb.position.set(0,1.2,24);pb.velocity.set(0,0,0);
   if(HT){
     const hInst=inst(HT,1);
-    playerHuman.clear();playerHuman.add(hInst);
-    if(hInst.userData.J)playerHuman.userData.J=hInst.userData.J;
+    player.clear();player.add(hInst);
+    if(hInst.userData.J)player.userData.J=hInst.userData.J;
   }
-  if(WT){
-    const wInst=inst(WT,1);
-    playerWolf.clear();playerWolf.add(wInst);
-    if(wInst.userData.J)playerWolf.userData.J=wInst.userData.J;
-  }
-  say(testMode?'Character test arena active.':'Watch the Cinder Wardens and free the captives.',2.6);
+  say('Explore the pine woods, houses, and school while avoiding Wardens.',2.8);
 }
-$('go').disabled=$('gt').disabled=false;
-$('go').textContent='Play';
-$('go').onclick=()=>startGame(false);
-$('gt').onclick=()=>startGame(true);
+$('go').onclick=startGame;
 
-// main loop
+// Quick loading bar at startup, then reveal big red PLAY button
+let loadPct=0;
+const loadTimer=setInterval(()=>{
+  loadPct=Math.min(100,loadPct+25);
+  $('ldBar').style.width=loadPct+'%';
+  $('ldTxt').textContent='Loading '+loadPct+'%';
+  if(loadPct>=100){
+    clearInterval(loadTimer);
+    $('ldWrap').style.display='none';
+    $('ldTxt').style.display='none';
+    $('go').style.display='inline-block';
+  }
+},90);
+
 let prev=performance.now(),elapsed=0;
 function loop(now){
   requestAnimationFrame(loop);
   const dt=Math.min(.05,(now-prev)/1000);prev=now;elapsed+=dt;
 
   if(msgTimer>0){msgTimer-=dt;if(msgTimer<=0)$('msg').textContent=''}
-  if(P.tf>0){P.tf=Math.max(0,P.tf-dt);shell.material.uniforms.uI.value=P.tf/.55;shell.material.uniforms.uT.value=elapsed;if(P.tf<=0)shell.visible=false}
   if(P.atk>0)P.atk=Math.max(0,P.atk-dt);
-  if(P.rg>=100&&!P.wolf){P.rg=65;toggleTransform()}
+  if(P.rg>=100&&!P.wolf){P.rg=65;togglePrimal()}
 
-  // turn look keys
   const turnKey=(keys['ArrowLeft']?1:0)-(keys['ArrowRight']?1:0);
   if(turnKey)yaw+=turnKey*2.1*dt;
 
-  // move input
   let mx=joyVec[0]+((keys['KeyD']?1:0)-(keys['KeyA']?1:0));
   let mz=joyVec[1]+((keys['KeyS']?1:0)-(keys['KeyW']?1:0));
   const mLen=Math.hypot(mx,mz);if(mLen>1){mx/=mLen;mz/=mLen}
 
   const running=!!(keys['ShiftLeft']||keys['ShiftRight']||mobileRun);
-  const speed=P.wolf?(running?12.5:8.2):(running?6.8:4.2);
+  const speed=P.wolf?(running?11.5:7.5):(running?6.8:4.2);
 
   const fwd=new T.Vector3(Math.sin(yaw),0,Math.cos(yaw));
   const right=new T.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
   const moveDir=fwd.clone().multiplyScalar(-mz).addScaledVector(right,mx);
 
-  if(!P.tf){
-    pb.velocity.x=moveDir.x*speed;
-    pb.velocity.z=moveDir.z*speed;
-  }else{
-    pb.velocity.x*=0.8;pb.velocity.z*=0.8;
-  }
+  pb.velocity.x=moveDir.x*speed;
+  pb.velocity.z=moveDir.z*speed;
 
   world.step(1/60,dt,3);
   onG=pb.position.y<=1.05?0.12:Math.max(0,onG-dt);
   if(onG>0&&P.wolf)dj=1;
   if(P.jp>0){P.jp-=dt;if(onG>0){pb.velocity.y=9.5;P.jp=0;onG=0}}
 
-  const activeChar=P.wolf?playerWolf:playerHuman;
-  activeChar.position.set(pb.position.x,pb.position.y-.72,pb.position.z);
+  player.position.set(pb.position.x,pb.position.y-.72,pb.position.z);
   const targetYaw=moveDir.lengthSq()>.01?Math.atan2(moveDir.x,moveDir.z):yaw;
-  let dy=targetYaw-activeChar.rotation.y;
+  let dy=targetYaw-player.rotation.y;
   while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
-  activeChar.rotation.y+=dy*Math.min(1,dt*14);
+  player.rotation.y+=dy*Math.min(1,dt*14);
 
-  animProc(activeChar,dt,activeChar.position,activeChar.rotation.y,onG<=0,P.atk>0,turnKey);
+  animProc(player,dt,player.position,player.rotation.y,onG<=0,P.atk>0,turnKey);
   for(const m of MIX)m.update(dt);
 
-  // wardens AI
   let aliveWardens=0;
   for(const w of wardens){
     if(w.hp<=0){w.mesh.visible=false;continue}
@@ -724,19 +764,17 @@ function loop(now){
     animProc(w.mesh,dt,w.pos,w.mesh.rotation.y,false,dist<2.1&&w.alert>0,0);
   }
   $('bl').style.opacity=Math.max(0,parseFloat($('bl').style.opacity||0)-dt*.5);
-  $('vg').style.opacity=P.wolf?.32:0;
+  $('vg').style.opacity=P.wolf?.25:0;
 
-  // smoke particles
   for(const s of smoke){
     if(s.userData.l>0){
       s.userData.l-=dt;
       s.position.addScaledVector(s.userData.v,dt);
-      s.material.opacity=cl(s.userData.l*.7,0,.7);
-      s.scale.addScalar(dt*1.5);
+      s.material.opacity=cl(s.userData.l*.5,0,.5);
+      s.scale.addScalar(dt*1.2);
     }else s.material.opacity=0;
   }
 
-  // camera follow + shake
   shake=Math.max(0,shake-dt);
   const camTarget=new T.Vector3(pb.position.x,pb.position.y+1.1,pb.position.z);
   const ox=Math.sin(yaw)*Math.cos(pitch)*camDist;
@@ -746,19 +784,18 @@ function loop(now){
   if(shake>0)cam.position.x+=(Math.random()-.5)*shake;
   cam.lookAt(camTarget);
 
-  sun.position.set(pb.position.x-60,50,pb.position.z-40);
+  sun.position.set(pb.position.x-60,55,pb.position.z-40);
   sun.target.position.copy(pb.position);
   sun.target.updateMatrixWorld();
 
-  // HUD
   $('hp').querySelector('b').style.width=P.hp+'%';
   $('rg').querySelector('b').style.width=P.rg+'%';
   $('ct').querySelector('b').style.width=P.ct+'%';
-  $('tf').querySelector('b').style.width=(P.tf/.55*100)+'%';
+  $('tf').querySelector('b').style.width=(P.tf*100)+'%';
   const freedCount=captives.filter(c=>c.freed).length;
-  $('info').textContent=`Form: ${P.wolf?'Wolf':'Human'} · Wardens: ${aliveWardens} · Freed: ${freedCount}/${captives.length}`;
+  $('info').textContent=`Form: ${P.wolf?'Primal':'Human'} · Wardens: ${aliveWardens} · Freed: ${freedCount}/${captives.length}`;
 
-  blurPass.uniforms.uS.value=QL.fx?(P.tf>0?.018:(P.wolf&&running?.005:0)):0;
+  blurPass.uniforms.uS.value=QL.fx?(P.wolf&&running?.004:0):0;
   gradePass.uniforms.uT.value=elapsed;
   composer.render();
 }
