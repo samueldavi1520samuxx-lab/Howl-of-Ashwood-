@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Noite em Ashwood — Motor Leve</title>
+<title>GTA 3 Lobisomem — Noite em Ashwood</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -41,28 +41,30 @@
   #playBig:hover { background: #ef4444; }
   #playBig:active { transform: scale(0.98); }
 
-  /* HUD superior */
+  /* HUD estilo GTA 3 */
   #hud {
     position: fixed; top: 10px; left: 12px; right: 12px; z-index: 10;
     display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
     pointer-events: none; font-size: 13px;
   }
   .hudBox {
-    background: rgba(9, 13, 22, 0.78);
-    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(9, 13, 22, 0.82);
+    border: 1px solid rgba(148, 163, 184, 0.25);
     border-radius: 10px; padding: 7px 12px;
     display: flex; align-items: center; gap: 8px;
   }
-  #hpMeter { width: 105px; height: 9px; background: #1e2638; border-radius: 5px; overflow: hidden; }
+  #hpMeter, #furyMeter { width: 96px; height: 9px; background: #1e2638; border-radius: 5px; overflow: hidden; }
   #hpFill { display: block; width: 100%; height: 100%; background: #dc2626; }
+  #furyFill { display: block; width: 20%; height: 100%; background: #f59e0b; }
+  #wantedStars { color: #facc15; font-weight: 800; letter-spacing: 2px; }
   #fpsTag { margin-left: auto; color: #94a3b8; font-variant-numeric: tabular-nums; }
 
   /* Seletor rápido do motor gráfico */
   #gfxBar {
     position: fixed; top: 54px; right: 12px; z-index: 12;
     display: flex; gap: 6px;
-    background: rgba(9, 13, 22, 0.78);
-    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(9, 13, 22, 0.82);
+    border: 1px solid rgba(148, 163, 184, 0.25);
     border-radius: 10px; padding: 5px;
   }
   .gfxBtn {
@@ -74,19 +76,20 @@
   /* Painel de botões de ação refeito */
   #actionDock {
     position: fixed; right: 14px; bottom: 18px; z-index: 15;
-    display: grid; grid-template-columns: repeat(2, 74px); gap: 10px;
+    display: grid; grid-template-columns: repeat(2, 78px); gap: 10px;
   }
   .actBtn {
     height: 54px; border-radius: 12px;
     border: 1.5px solid rgba(226, 232, 240, 0.35);
-    background: rgba(15, 23, 42, 0.85);
+    background: rgba(15, 23, 42, 0.88);
     color: #f8fafc; font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
     cursor: pointer; touch-action: manipulation;
   }
   .actBtn:active { transform: scale(0.96); background: #334155; }
-  #btnTransform { background: rgba(180, 83, 9, 0.88); border-color: #fbbf24; }
+  #btnTransform { background: rgba(180, 83, 9, 0.9); border-color: #fbbf24; }
   #btnTransform.on { background: #eab308; color: #090d16; border-color: #fef08a; }
-  #btnClaw { background: rgba(153, 27, 27, 0.88); border-color: #f87171; }
+  #btnClaw { background: rgba(153, 27, 27, 0.9); border-color: #f87171; }
+  #btnCar { background: rgba(30, 64, 175, 0.9); border-color: #60a5fa; }
 
   /* Direcional simples no canto inferior esquerdo */
   #movePad {
@@ -95,14 +98,14 @@
   }
   .padBtn {
     border-radius: 11px; border: 1.5px solid rgba(148, 163, 184, 0.35);
-    background: rgba(15, 23, 42, 0.82); color: #f1f5f9;
+    background: rgba(15, 23, 42, 0.85); color: #f1f5f9;
     font-size: 16px; font-weight: 700; cursor: pointer; touch-action: none;
   }
   .padBtn:active { background: #475569; }
 
   #keysInfo {
     position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 10;
-    font-size: 11px; color: #94a3b8; background: rgba(9, 13, 22, 0.65);
+    font-size: 11px; color: #94a3b8; background: rgba(9, 13, 22, 0.72);
     padding: 4px 12px; border-radius: 8px; pointer-events: none; white-space: nowrap;
   }
 </style>
@@ -123,7 +126,9 @@
 
 <div id="hud">
   <div class="hudBox">Vida <div id="hpMeter"><b id="hpFill"></b></div></div>
-  <div class="hudBox" id="stateLabel">Forma: Humana · Reféns: 0/3</div>
+  <div class="hudBox">Fúria <div id="furyMeter"><b id="furyFill"></b></div></div>
+  <div class="hudBox">Alerta <span id="wantedStars">★☆☆☆☆</span></div>
+  <div class="hudBox" id="stateLabel">A pé · Forma: Humana · Reféns: 0/3</div>
   <div class="hudBox" id="fpsTag">FPS: --</div>
 </div>
 
@@ -145,11 +150,11 @@
 <div id="actionDock">
   <button class="actBtn" id="btnTransform">TRANS (T)</button>
   <button class="actBtn" id="btnClaw">GARRA</button>
-  <button class="actBtn" id="btnJump">PULO (J)</button>
-  <button class="actBtn" id="btnUse">USAR (E)</button>
+  <button class="actBtn" id="btnCar">CARRO (F)</button>
+  <button class="actBtn" id="btnUse">PULO/USAR</button>
 </div>
 
-<div id="keysInfo">WASD mover · Shift correr · J pular · T transformar · Espaço garra · E libertar</div>
+<div id="keysInfo">WASD mover/dirigir · Shift correr/freio · F entrar/sair do carro · T transformar · Espaço garra · J pular · E libertar</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -174,9 +179,9 @@ const timer = setInterval(() => {
 // --- Motor Gráfico configurável (Baixo / Médio / Alto) ---
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0b101d);
-scene.fog = new THREE.FogExp2(0x0b101d, 0.008);
+scene.fog = new THREE.FogExp2(0x0b101d, 0.0075);
 
-const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 320);
+const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 350);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
@@ -187,18 +192,18 @@ const hemi = new THREE.HemisphereLight(0x6d8fd1, 0x1e2c1d, 0.85);
 const dirLight = new THREE.DirectionalLight(0xd2e0ff, 1.1);
 dirLight.position.set(-45, 65, -35);
 dirLight.castShadow = true;
-dirLight.shadow.camera.left = -85;
-dirLight.shadow.camera.right = 85;
-dirLight.shadow.camera.top = 85;
-dirLight.shadow.camera.bottom = -85;
-dirLight.shadow.camera.far = 210;
+dirLight.shadow.camera.left = -95;
+dirLight.shadow.camera.right = 95;
+dirLight.shadow.camera.top = 95;
+dirLight.shadow.camera.bottom = -95;
+dirLight.shadow.camera.far = 220;
 const ambLight = new THREE.AmbientLight(0x374663, 0.55);
 scene.add(hemi, dirLight, ambLight);
 
 const GFX_PRESETS = {
-  low:  { dpr: 1,    shadows: false, mapSize: 512,  fogDensity: 0.011, lightInt: 0.9 },
-  med:  { dpr: 1.25, shadows: true,  mapSize: 1024, fogDensity: 0.008, lightInt: 1.1 },
-  high: { dpr: 2,    shadows: true,  mapSize: 2048, fogDensity: 0.006, lightInt: 1.25 }
+  low:  { dpr: 1,    shadows: false, mapSize: 512,  fogDensity: 0.0105, lightInt: 0.9 },
+  med:  { dpr: 1.25, shadows: true,  mapSize: 1024, fogDensity: 0.0075, lightInt: 1.1 },
+  high: { dpr: 2,    shadows: true,  mapSize: 2048, fogDensity: 0.0055, lightInt: 1.25 }
 };
 let activeQuality = 'med';
 
@@ -233,26 +238,43 @@ window.addEventListener('resize', () => {
   applyEngineQuality(activeQuality);
 });
 
-// --- Mapa: Ruas, Escola, Casas e Floresta ---
+// --- Mapa GTA 3: Grade de Avenidas, Quarteirões, Escola, Casas, Floresta e Carros ---
 const colliders = [];
 function addBoxCollider(x, z, hw, hd) {
   colliders.push({ x, z, hw, hd });
 }
 
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(380, 380),
-  new THREE.MeshStandardMaterial({ color: 0x1d311e, roughness: 0.95 })
+  new THREE.PlaneGeometry(420, 420),
+  new THREE.MeshStandardMaterial({ color: 0x1a2c1b, roughness: 0.95 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
 
-const roadMat = new THREE.MeshStandardMaterial({ color: 0x1d212b, roughness: 0.9 });
-const roadNS = new THREE.Mesh(new THREE.PlaneGeometry(10, 250), roadMat);
-roadNS.rotation.x = -Math.PI / 2; roadNS.position.y = 0.02; roadNS.receiveShadow = true;
-const roadEW = new THREE.Mesh(new THREE.PlaneGeometry(250, 10), roadMat);
-roadEW.rotation.x = -Math.PI / 2; roadEW.position.y = 0.02; roadEW.receiveShadow = true;
-scene.add(roadNS, roadEW);
+// Malha de ruas estilo GTA 3 (avenidas principais em X = -32, 0, 32 e Z = -32, 0, 32)
+const roadMat = new THREE.MeshStandardMaterial({ color: 0x1c202a, roughness: 0.9 });
+const stripeMat = new THREE.MeshBasicMaterial({ color: 0xd9a738 });
+const roadCoords = [-32, 0, 32];
+
+for (let i = 0; i < roadCoords.length; i++) {
+  const c = roadCoords[i];
+  const rNS = new THREE.Mesh(new THREE.PlaneGeometry(11, 240), roadMat);
+  rNS.rotation.x = -Math.PI / 2; rNS.position.set(c, 0.02, 0); rNS.receiveShadow = true;
+  const rEW = new THREE.Mesh(new THREE.PlaneGeometry(240, 11), roadMat);
+  rEW.rotation.x = -Math.PI / 2; rEW.position.set(0, 0.02, c); rEW.receiveShadow = true;
+  scene.add(rNS, rEW);
+
+  // Faixas centrais tracejadas
+  for (let s = -95; s <= 95; s += 14) {
+    if (Math.abs(s) < 7 || Math.abs(s - 32) < 6 || Math.abs(s + 32) < 6) continue;
+    const stNS = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 5), stripeMat);
+    stNS.rotation.x = -Math.PI / 2; stNS.position.set(c, 0.03, s);
+    const stEW = new THREE.Mesh(new THREE.PlaneGeometry(5, 0.24), stripeMat);
+    stEW.rotation.x = -Math.PI / 2; stEW.position.set(s, 0.03, c);
+    scene.add(stNS, stEW);
+  }
+}
 
 function buildSchool(x, z) {
   const g = new THREE.Group();
@@ -262,26 +284,25 @@ function buildSchool(x, z) {
   const roof = new THREE.MeshStandardMaterial({ color: 0x222938, roughness: 0.75 });
   const win = new THREE.MeshBasicMaterial({ color: 0xf7d57c });
 
-  const main = new THREE.Mesh(new THREE.BoxGeometry(26, 9, 15), brick);
-  main.position.y = 4.5; main.castShadow = true; main.receiveShadow = true;
-  const cornice = new THREE.Mesh(new THREE.BoxGeometry(26.6, 0.8, 15.6), trim);
-  cornice.position.y = 9.1;
-  const tower = new THREE.Mesh(new THREE.BoxGeometry(6.2, 13.5, 6.2), brick);
-  tower.position.set(0, 6.75, -1.5); tower.castShadow = true;
-  const spire = new THREE.Mesh(new THREE.ConeGeometry(5, 4.8, 4), roof);
-  spire.position.set(0, 15.9, -1.5); spire.rotation.y = Math.PI / 4; spire.castShadow = true;
+  const main = new THREE.Mesh(new THREE.BoxGeometry(16, 8.5, 13), brick);
+  main.position.y = 4.25; main.castShadow = true; main.receiveShadow = true;
+  const cornice = new THREE.Mesh(new THREE.BoxGeometry(16.6, 0.8, 13.6), trim);
+  cornice.position.y = 8.6;
+  const tower = new THREE.Mesh(new THREE.BoxGeometry(5.2, 12.5, 5.2), brick);
+  tower.position.set(0, 6.25, -1.2); tower.castShadow = true;
+  const spire = new THREE.Mesh(new THREE.ConeGeometry(4.2, 4.2, 4), roof);
+  spire.position.set(0, 14.5, -1.2); spire.rotation.y = Math.PI / 4; spire.castShadow = true;
   g.add(main, cornice, tower, spire);
 
-  for (let i = -3; i <= 3; i++) {
-    if (i === 0) continue;
-    const w1 = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.1, 0.15), win);
-    w1.position.set(i * 3.3, 3.2, 7.55);
-    const w2 = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.1, 0.15), win);
-    w2.position.set(i * 3.3, 6.7, 7.55);
+  for (let i = -2; i <= 2; i++) {
+    const w1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.9, 0.15), win);
+    w1.position.set(i * 2.8, 3.0, 6.55);
+    const w2 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.9, 0.15), win);
+    w2.position.set(i * 2.8, 6.2, 6.55);
     g.add(w1, w2);
   }
   scene.add(g);
-  addBoxCollider(x, z, 13.2, 7.7);
+  addBoxCollider(x, z, 8.2, 6.7);
 }
 
 function buildHouse(x, z, w, h, d, wallCol, roofCol) {
@@ -295,7 +316,7 @@ function buildHouse(x, z, w, h, d, wallCol, roofCol) {
   win.position.set(-w * 0.2, h * 0.55, d / 2 + 0.05);
   g.add(body, cone, win);
   scene.add(g);
-  addBoxCollider(x, z, w / 2 + 0.25, d / 2 + 0.25);
+  addBoxCollider(x, z, w / 2 + 0.2, d / 2 + 0.2);
 }
 
 const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3b271a, roughness: 0.95 });
@@ -314,28 +335,85 @@ function buildPine(x, z, sc = 1) {
   addBoxCollider(x, z, 0.5 * sc, 0.5 * sc);
 }
 
-buildSchool(-26, -30);
-buildHouse(22, -20, 9.5, 5.2, 8.5, 0x7d6e5d, 0x4a211d);
-buildHouse(38, -22, 8.5, 4.8, 8.0, 0x6b7785, 0x2c3442);
-buildHouse(24, 20, 10.0, 5.4, 9.0, 0x87735c, 0x522720);
-buildHouse(-24, 22, 9.0, 5.0, 8.5, 0x73685e, 0x3d231e);
-buildHouse(40, 24, 9.0, 5.0, 8.5, 0x807264, 0x472821);
+// Quarteirões entre as avenidas (-32, 0, 32)
+buildSchool(-16, -16);
+buildHouse(16, -16, 8.5, 4.8, 8.0, 0x7d6e5d, 0x4a211d);
+buildHouse(16, 16, 9.0, 5.0, 8.5, 0x87735c, 0x522720);
+buildHouse(-16, 16, 8.5, 4.6, 8.0, 0x6b7785, 0x2c3442);
+buildHouse(48, -16, 8.5, 4.8, 8.0, 0x73685e, 0x3d231e);
+buildHouse(48, 16, 9.0, 5.0, 8.5, 0x807264, 0x472821);
+buildHouse(-48, 16, 8.5, 4.6, 8.0, 0x69736b, 0x29362c);
 
-for (let i = 0; i < 105; i++) {
-  const a = i * 1.17;
-  const r = 52 + (i % 7) * 13;
+// Floresta ao redor da cidade
+for (let i = 0; i < 115; i++) {
+  const a = i * 1.19;
+  const r = 74 + (i % 6) * 12;
   const tx = Math.cos(a) * r, tz = Math.sin(a) * r;
-  if (Math.abs(tx) < 7 || Math.abs(tz) < 7) continue;
+  if (Math.abs(tx) < 8 || Math.abs(tz) < 8) continue;
   buildPine(tx, tz, 0.85 + (i % 4) * 0.2);
 }
 
-// --- Personagem com transformação levíssima (só olhos amarelos, pelos no rosto e garras) ---
+// --- Carros dirigíveis estilo GTA 3 ---
+function createCar(bodyHex, roofHex) {
+  const g = new THREE.Group();
+  const chassisMat = new THREE.MeshStandardMaterial({ color: bodyHex, roughness: 0.45, metalness: 0.25 });
+  const cabinMat = new THREE.MeshStandardMaterial({ color: roofHex, roughness: 0.5 });
+  const tireMat = new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.9 });
+  const lightMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0 });
+  const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.78, 4.4), chassisMat);
+  body.position.y = 0.62; body.castShadow = true; body.receiveShadow = true;
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.62, 2.1), cabinMat);
+  cabin.position.set(0, 1.28, -0.2); cabin.castShadow = true;
+  g.add(body, cabin);
+
+  // Faróis dianteiros (+Z) e lanternas traseiras (-Z)
+  for (const s of [-1, 1]) {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.18, 0.08), lightMat);
+    hl.position.set(s * 0.72, 0.66, 2.22);
+    const tl = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.18, 0.08), tailMat);
+    tl.position.set(s * 0.72, 0.68, -2.22);
+    g.add(hl, tl);
+  }
+
+  const wheels = [];
+  const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.32, 12);
+  wheelGeo.rotateZ(Math.PI / 2);
+  const wPos = [[-1.08, 0.42, 1.35], [1.08, 0.42, 1.35], [-1.08, 0.42, -1.35], [1.08, 0.42, -1.35]];
+  for (let i = 0; i < wPos.length; i++) {
+    const w = new THREE.Mesh(wheelGeo, tireMat);
+    w.position.set(wPos[i][0], wPos[i][1], wPos[i][2]);
+    w.castShadow = true;
+    g.add(w);
+    wheels.push(w);
+  }
+  g.userData.wheels = wheels;
+  return g;
+}
+
+const cars = [
+  { mesh: createCar(0xb91c1c, 0x1e293b), speed: 0, rot: 0, pos: new THREE.Vector3(2.2, 0, 12) },
+  { mesh: createCar(0x1d4ed8, 0x1e293b), speed: 0, rot: Math.PI / 2, pos: new THREE.Vector3(-14, 0, 34.2) },
+  { mesh: createCar(0xca8a04, 0x1e293b), speed: 0, rot: 0, pos: new THREE.Vector3(-29.8, 0, -10) },
+  { mesh: createCar(0x047857, 0x1e293b), speed: 0, rot: -Math.PI / 2, pos: new THREE.Vector3(16, 0, -29.8) }
+];
+for (let i = 0; i < cars.length; i++) {
+  cars[i].mesh.position.copy(cars[i].pos);
+  cars[i].mesh.rotation.y = cars[i].rot;
+  scene.add(cars[i].mesh);
+}
+
+// --- Personagem com Pivôs Articulados e Transformação Levíssima ---
 const sharedFurMat = new THREE.MeshStandardMaterial({ color: 0x241d18, roughness: 0.95 });
 const sharedClawMat = new THREE.MeshStandardMaterial({ color: 0x111114, roughness: 0.35 });
 const sharedYellowEyeMat = new THREE.MeshBasicMaterial({ color: 0xffd000 });
 
 function createPerson(opts = {}) {
   const root = new THREE.Group();
+  const bodyGroup = new THREE.Group();
+  root.add(bodyGroup);
+
   const skinMat = new THREE.MeshStandardMaterial({ color: opts.skin || 0xd29e82, roughness: 0.7 });
   const jacketMat = new THREE.MeshStandardMaterial({ color: opts.jacket || 0x242833, roughness: 0.8 });
   const pantsMat = new THREE.MeshStandardMaterial({ color: opts.pants || 0x2f3b4d, roughness: 0.85 });
@@ -343,16 +421,27 @@ function createPerson(opts = {}) {
 
   const primalParts = [];
 
-  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.82, 0.18), pantsMat);
-  legL.position.set(-0.13, 0.41, 0); legL.castShadow = true;
-  const legR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.82, 0.18), pantsMat);
-  legR.position.set(0.13, 0.41, 0); legR.castShadow = true;
+  function makeLeg(xPos) {
+    const hip = new THREE.Group();
+    hip.position.set(xPos, 0.82, 0);
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.82, 0.18), pantsMat);
+    mesh.position.y = -0.41;
+    mesh.castShadow = true;
+    hip.add(mesh);
+    return hip;
+  }
+  const legL = makeLeg(-0.13);
+  const legR = makeLeg(0.13);
 
+  const torsoPivot = new THREE.Group();
+  torsoPivot.position.set(0, 0.82, 0);
   const torso = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.66, 0.26), jacketMat);
-  torso.position.y = 1.15; torso.castShadow = true;
+  torso.position.y = 0.33;
+  torso.castShadow = true;
+  torsoPivot.add(torso);
 
   const headGroup = new THREE.Group();
-  headGroup.position.set(0, 1.66, 0);
+  headGroup.position.set(0, 0.84, 0);
   const head = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.32, 0.3), skinMat);
   head.castShadow = true;
   const hair = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.13, 0.33), hairMat);
@@ -365,14 +454,12 @@ function createPerson(opts = {}) {
     baseEye.position.set(s * 0.068, 0.03, 0.152);
     headGroup.add(baseEye);
 
-    // Olho amarelo
     const yEye = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.034, 0.024), sharedYellowEyeMat);
     yEye.position.set(s * 0.068, 0.03, 0.155);
     yEye.visible = false;
     headGroup.add(yEye);
     primalParts.push(yEye);
 
-    // Pelos no rosto
     const furCheek = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.13, 5), sharedFurMat);
     furCheek.position.set(s * 0.145, -0.03, 0.06);
     furCheek.rotation.set(0.3, 0, s * -0.55);
@@ -380,15 +467,16 @@ function createPerson(opts = {}) {
     headGroup.add(furCheek);
     primalParts.push(furCheek);
   }
+  torsoPivot.add(headGroup);
 
   function makeArm(s) {
     const pivot = new THREE.Group();
-    pivot.position.set(s * 0.33, 1.43, 0);
+    pivot.position.set(s * 0.33, 0.61, 0);
     const arm = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.56, 0.16), jacketMat);
-    arm.position.y = -0.26; arm.castShadow = true;
+    arm.position.y = -0.26;
+    arm.castShadow = true;
     pivot.add(arm);
 
-    // Garras nas mãos
     for (let f = 0; f < 4; f++) {
       const claw = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.13, 5), sharedClawMat);
       claw.position.set((f - 1.5) * 0.026, -0.6, 0.02);
@@ -402,11 +490,12 @@ function createPerson(opts = {}) {
 
   const armL = makeArm(-1);
   const armR = makeArm(1);
-  root.add(legL, legR, torso, headGroup, armL, armR);
+  torsoPivot.add(armL, armR);
+  bodyGroup.add(legL, legR, torsoPivot);
+
   root.userData = {
-    legL, legR, armL, armR,
+    bodyGroup, legL, legR, armL, armR, torsoPivot, headGroup,
     setPrimal(on) {
-      // Operação O(n) direta sem alocar objetos nem mexer em luzes ou cena
       for (let i = 0; i < primalParts.length; i++) {
         primalParts[i].visible = on;
       }
@@ -420,88 +509,263 @@ player.position.set(0, 0, 18);
 scene.add(player);
 
 const hunters = [];
-for (let i = 0; i < 5; i++) {
-  const a = (i / 5) * Math.PI * 2;
-  const r = 20 + i * 3;
+for (let i = 0; i < 6; i++) {
+  const a = (i / 6) * Math.PI * 2;
+  const r = 24 + i * 4;
   const h = createPerson({ jacket: 0x4f1c20, pants: 0x1c1f26, hair: 0x111111 });
   h.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
   scene.add(h);
-  hunters.push({ mesh: h, hp: 60, alert: 0, dir: a });
+  hunters.push({
+    mesh: h, hp: 60, alert: 0, dir: a,
+    walkCycle: i * 1.3, hitFlash: 0
+  });
 }
 
 const captives = [];
 for (let i = 0; i < 3; i++) {
   const c = createPerson({ jacket: 0x2b5470, pants: 0x333a45 });
-  c.position.set(-22 + i * 8, 0, -18);
+  c.position.set(-16 + i * 5, 0, -9);
   scene.add(c);
-  captives.push({ mesh: c, freed: false });
+  captives.push({ mesh: c, freed: false, phase: i * 0.9 });
 }
 
-// --- Estado e Ações ---
+// --- Estado e Ações GTA 3 ---
 const state = {
   started: false,
   primal: false,
+  inCarIndex: -1,
   hp: 100,
+  fury: 20,
+  wanted: 1,
   vy: 0,
   onGround: true,
-  atk: 0,
-  stepPhase: 0
+  landingTimer: 0,
+  atkTimer: 0,
+  atkHand: 1,
+  transPulse: 0,
+  stepPhase: 0,
+  idleTime: 0
 };
 
 const btnTransform = document.getElementById('btnTransform');
 
+function addFury(amount) {
+  state.fury = Math.max(0, Math.min(100, state.fury + amount));
+  state.wanted = Math.max(1, Math.min(5, 1 + Math.floor(state.fury / 22)));
+  refreshHud();
+}
+
 function togglePrimal() {
   if (!state.started) return;
   state.primal = !state.primal;
+  state.transPulse = 0.22;
   player.userData.setPrimal(state.primal);
   btnTransform.classList.toggle('on', state.primal);
   refreshHud();
 }
 
-function jumpAction() {
-  if (!state.started || !state.onGround) return;
-  state.vy = state.primal ? 10.5 : 8.2;
-  state.onGround = false;
-}
-
-function clawAction() {
-  if (!state.started || !state.primal || state.atk > 0) return;
-  state.atk = 0.3;
-  const fwd = new THREE.Vector3(Math.sin(player.rotation.y), 0, Math.cos(player.rotation.y));
-  for (const h of hunters) {
-    if (h.hp <= 0) continue;
-    const diff = h.mesh.position.clone().sub(player.position);
-    diff.y = 0;
-    if (diff.length() < 3.2 && diff.normalize().dot(fwd) > 0.2) {
-      h.hp -= 30;
-      if (h.hp <= 0) h.mesh.visible = false;
-    }
-  }
-}
-
-function useAction() {
+function toggleCar() {
   if (!state.started) return;
-  for (const c of captives) {
-    if (!c.freed && c.mesh.position.distanceTo(player.position) < 4.2) {
-      c.freed = true;
-      c.mesh.position.y = 0.15;
+  if (state.inCarIndex >= 0) {
+    const car = cars[state.inCarIndex];
+    const sideX = Math.cos(car.rot) * 2.2;
+    const sideZ = -Math.sin(car.rot) * 2.2;
+    player.position.set(car.pos.x + sideX, 0, car.pos.z + sideZ);
+    player.visible = true;
+    state.inCarIndex = -1;
+    state.onGround = true;
+    state.vy = 0;
+    refreshHud();
+    return;
+  }
+  for (let i = 0; i < cars.length; i++) {
+    if (cars[i].pos.distanceTo(player.position) < 4.5) {
+      state.inCarIndex = i;
+      cars[i].speed = 0;
+      player.visible = false;
       refreshHud();
       break;
     }
   }
 }
 
-function refreshHud() {
-  document.getElementById('hpFill').style.width = state.hp + '%';
-  const freed = captives.filter(c => c.freed).length;
-  document.getElementById('stateLabel').textContent =
-    `Forma: ${state.primal ? 'Transformado' : 'Humana'} · Reféns: ${freed}/${captives.length}`;
+function jumpAction() {
+  if (!state.started || state.inCarIndex >= 0 || !state.onGround) return;
+  state.vy = state.primal ? 10.8 : 8.4;
+  state.onGround = false;
+  state.landingTimer = 0;
 }
 
-// Botões refeitos
+function clawAction() {
+  if (!state.started || state.inCarIndex >= 0 || !state.primal || state.atkTimer > 0) return;
+  state.atkTimer = 0.34;
+  state.atkHand *= -1;
+  addFury(6);
+
+  const fwd = new THREE.Vector3(Math.sin(player.rotation.y), 0, Math.cos(player.rotation.y));
+  player.position.addScaledVector(fwd, 0.35);
+
+  for (let i = 0; i < hunters.length; i++) {
+    const h = hunters[i];
+    if (h.hp <= 0) continue;
+    const diff = h.mesh.position.clone().sub(player.position);
+    diff.y = 0;
+    if (diff.length() < 3.5 && diff.normalize().dot(fwd) > 0.15) {
+      h.hp -= 30;
+      h.hitFlash = 0.28;
+      if (h.hp <= 0) {
+        h.mesh.visible = false;
+        addFury(12);
+      }
+    }
+  }
+}
+
+function useAction() {
+  if (!state.started) return;
+  if (state.inCarIndex >= 0) {
+    toggleCar();
+    return;
+  }
+  let freedAny = false;
+  for (let i = 0; i < captives.length; i++) {
+    const c = captives[i];
+    if (!c.freed && c.mesh.position.distanceTo(player.position) < 4.5) {
+      c.freed = true;
+      freedAny = true;
+      addFury(8);
+      break;
+    }
+  }
+  if (!freedAny) jumpAction();
+}
+
+function refreshHud() {
+  document.getElementById('hpFill').style.width = state.hp + '%';
+  document.getElementById('furyFill').style.width = state.fury + '%';
+  document.getElementById('wantedStars').textContent = '★'.repeat(state.wanted) + '☆'.repeat(5 - state.wanted);
+  const freed = captives.filter(c => c.freed).length;
+  const modeTxt = state.inCarIndex >= 0 ? 'No Carro' : 'A pé';
+  document.getElementById('stateLabel').textContent =
+    `${modeTxt} · Forma: ${state.primal ? 'Transformado' : 'Humana'} · Reféns: ${freed}/${captives.length}`;
+}
+
+// --- Animações completas ---
+function animatePlayer(dt, speed, moving, turnInput) {
+  const u = player.userData;
+  state.idleTime += dt;
+  if (state.transPulse > 0) state.transPulse = Math.max(0, state.transPulse - dt);
+  if (state.landingTimer > 0) state.landingTimer = Math.max(0, state.landingTimer - dt);
+  if (state.atkTimer > 0) state.atkTimer = Math.max(0, state.atkTimer - dt);
+
+  const pulse = state.transPulse > 0 ? Math.sin((state.transPulse / 0.22) * Math.PI) : 0;
+  const landSquash = state.landingTimer > 0 ? Math.sin((state.landingTimer / 0.18) * Math.PI) * 0.12 : 0;
+  const breathe = Math.sin(state.idleTime * 3.0) * 0.025;
+
+  u.bodyGroup.position.y = -landSquash - pulse * 0.05;
+  u.bodyGroup.scale.set(1 + pulse * 0.07, 1 - landSquash - pulse * 0.04, 1 + pulse * 0.07);
+
+  if (!state.onGround) {
+    const airTilt = THREE.MathUtils.clamp(state.vy * 0.04, -0.35, 0.35);
+    u.legL.rotation.x = 0.55 - airTilt;
+    u.legR.rotation.x = -0.35 - airTilt;
+    u.armL.rotation.x = -2.1;
+    u.armR.rotation.x = -2.1;
+    u.armL.rotation.z = 0.25;
+    u.armR.rotation.z = -0.25;
+    u.torsoPivot.rotation.x = -0.12;
+  } else if (moving) {
+    const freq = state.primal ? 13.5 : 10.5;
+    const amp = Math.min(0.95, 0.42 + speed * 0.055);
+    state.stepPhase += dt * freq * (speed / 5);
+    const s = Math.sin(state.stepPhase);
+    const c = Math.cos(state.stepPhase);
+
+    u.legL.rotation.x = s * amp;
+    u.legR.rotation.x = -s * amp;
+    u.armL.rotation.x = -s * amp * 0.85;
+    u.armR.rotation.x = s * amp * 0.85;
+    u.armL.rotation.z = 0.06;
+    u.armR.rotation.z = -0.06;
+
+    u.bodyGroup.position.y += Math.abs(c) * (state.primal ? 0.08 : 0.05) - landSquash;
+    u.torsoPivot.rotation.x = (state.primal ? 0.24 : 0.1) + pulse * 0.15;
+    u.torsoPivot.rotation.y = -s * 0.12 - turnInput * 0.15;
+    u.torsoPivot.rotation.z = -turnInput * 0.12;
+  } else {
+    const targetLeg = landSquash * 1.4;
+    u.legL.rotation.x = THREE.MathUtils.lerp(u.legL.rotation.x, targetLeg, dt * 12);
+    u.legR.rotation.x = THREE.MathUtils.lerp(u.legR.rotation.x, targetLeg, dt * 12);
+    u.armL.rotation.x = THREE.MathUtils.lerp(u.armL.rotation.x, breathe * 1.4, dt * 10);
+    u.armR.rotation.x = THREE.MathUtils.lerp(u.armR.rotation.x, -breathe * 1.4, dt * 10);
+    u.armL.rotation.z = THREE.MathUtils.lerp(u.armL.rotation.z, 0.05 + Math.abs(breathe), dt * 10);
+    u.armR.rotation.z = THREE.MathUtils.lerp(u.armR.rotation.z, -0.05 - Math.abs(breathe), dt * 10);
+    u.torsoPivot.rotation.x = THREE.MathUtils.lerp(u.torsoPivot.rotation.x, breathe * 0.8 + pulse * 0.2, dt * 10);
+    u.torsoPivot.rotation.y = THREE.MathUtils.lerp(u.torsoPivot.rotation.y, Math.sin(state.idleTime * 1.2) * 0.08, dt * 8);
+    u.torsoPivot.rotation.z = THREE.MathUtils.lerp(u.torsoPivot.rotation.z, 0, dt * 10);
+  }
+
+  if (state.atkTimer > 0) {
+    const pAtk = 1 - state.atkTimer / 0.34;
+    const swing = Math.sin(pAtk * Math.PI);
+    const activeArm = state.atkHand > 0 ? u.armR : u.armL;
+    const otherArm = state.atkHand > 0 ? u.armL : u.armR;
+    activeArm.rotation.x = -2.2 * swing;
+    activeArm.rotation.z = state.atkHand * -0.45 * swing;
+    otherArm.rotation.x = 0.35 * swing;
+    u.torsoPivot.rotation.y += state.atkHand * 0.45 * swing;
+    u.torsoPivot.rotation.x += 0.22 * swing;
+  }
+
+  u.headGroup.rotation.x = -u.torsoPivot.rotation.x * 0.65;
+  u.headGroup.rotation.y = Math.sin(state.idleTime * 1.7) * 0.1 - turnInput * 0.15;
+}
+
+function animateNpcs(dt) {
+  for (let i = 0; i < hunters.length; i++) {
+    const h = hunters[i];
+    if (h.hp <= 0) continue;
+    const hu = h.mesh.userData;
+    if (h.hitFlash > 0) h.hitFlash = Math.max(0, h.hitFlash - dt);
+
+    const spd = h.alert > 0 ? 4.3 : 1.5;
+    h.walkCycle += dt * spd * 3.2;
+    const sw = Math.sin(h.walkCycle) * (h.alert > 0 ? 0.75 : 0.42);
+    hu.legL.rotation.x = sw;
+    hu.legR.rotation.x = -sw;
+    hu.armL.rotation.x = -sw * 0.8;
+    hu.armR.rotation.x = h.alert > 0 ? -0.95 + sw * 0.3 : sw * 0.8;
+
+    const hitTilt = h.hitFlash > 0 ? Math.sin((h.hitFlash / 0.28) * Math.PI) * 0.45 : 0;
+    hu.torsoPivot.rotation.x = (h.alert > 0 ? 0.16 : 0.04) - hitTilt;
+    hu.bodyGroup.position.y = Math.abs(Math.cos(h.walkCycle)) * 0.04;
+  }
+
+  for (let i = 0; i < captives.length; i++) {
+    const c = captives[i];
+    c.phase += dt * 3;
+    const cu = c.mesh.userData;
+    if (c.freed) {
+      cu.bodyGroup.position.y = Math.abs(Math.sin(c.phase * 1.6)) * 0.14;
+      cu.armL.rotation.x = -2.3 + Math.sin(c.phase * 2) * 0.25;
+      cu.armR.rotation.x = -2.3 - Math.sin(c.phase * 2) * 0.25;
+      cu.legL.rotation.x = Math.sin(c.phase * 1.6) * 0.25;
+      cu.legR.rotation.x = -Math.sin(c.phase * 1.6) * 0.25;
+    } else {
+      cu.bodyGroup.position.y = -0.18;
+      cu.legL.rotation.x = -0.65;
+      cu.legR.rotation.x = -0.65;
+      cu.torsoPivot.rotation.x = 0.28 + Math.sin(c.phase * 5) * 0.03;
+      cu.armL.rotation.x = -0.4;
+      cu.armR.rotation.x = -0.4;
+    }
+  }
+}
+
+// --- Botões, Teclado e Câmera ---
 btnTransform.addEventListener('click', togglePrimal);
 document.getElementById('btnClaw').addEventListener('click', clawAction);
-document.getElementById('btnJump').addEventListener('click', jumpAction);
+document.getElementById('btnCar').addEventListener('click', toggleCar);
 document.getElementById('btnUse').addEventListener('click', useAction);
 
 const padInput = { f: 0, b: 0, l: 0, r: 0 };
@@ -519,18 +783,18 @@ bindHoldButton('pBack', 'b');
 bindHoldButton('pLeft', 'l');
 bindHoldButton('pRight', 'r');
 
-// Teclado e Mouse
 const keys = {};
 window.addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code === 'KeyT') togglePrimal();
+  if (e.code === 'KeyF') toggleCar();
   if (e.code === 'KeyJ') jumpAction();
   if (e.code === 'Space') clawAction();
   if (e.code === 'KeyE') useAction();
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
 
-let camYaw = 0, camPitch = 0.28, locked = false;
+let camYaw = 0, camPitch = 0.3, locked = false;
 renderer.domElement.addEventListener('click', () => {
   if (state.started && renderer.domElement.requestPointerLock) {
     renderer.domElement.requestPointerLock();
@@ -542,7 +806,7 @@ document.addEventListener('pointerlockchange', () => {
 window.addEventListener('mousemove', e => {
   if (!locked) return;
   camYaw -= e.movementX * 0.003;
-  camPitch = Math.max(-0.15, Math.min(0.85, camPitch + e.movementY * 0.0025));
+  camPitch = Math.max(-0.12, Math.min(0.85, camPitch + e.movementY * 0.0025));
 });
 
 playBig.addEventListener('click', () => {
@@ -583,64 +847,94 @@ function loop(now) {
     fpsFrames = 0;
   }
 
+  let speed = 0;
+  let moving = false;
+  const turn = (keys['ArrowLeft'] ? 1 : 0) - (keys['ArrowRight'] ? 1 : 0);
+  const steer = ((keys['KeyA'] || padInput.l) ? 1 : 0) - ((keys['KeyD'] || padInput.r) ? 1 : 0);
+  const throttle = ((keys['KeyW'] || padInput.f) ? 1 : 0) - ((keys['KeyS'] || padInput.b) ? 1 : 0);
+  const running = !!(keys['ShiftLeft'] || keys['ShiftRight']);
+
   if (state.started) {
-    const turn = (keys['ArrowLeft'] ? 1 : 0) - (keys['ArrowRight'] ? 1 : 0);
-    camYaw += turn * 2.2 * dt;
+    if (state.inCarIndex >= 0) {
+      // Direção do carro estilo GTA 3
+      const car = cars[state.inCarIndex];
+      const maxSpd = running ? 26 : 18;
+      if (throttle !== 0) {
+        car.speed = THREE.MathUtils.clamp(car.speed + throttle * 24 * dt, -10, maxSpd);
+      } else {
+        car.speed *= Math.pow(0.15, dt);
+      }
+      if (Math.abs(car.speed) > 0.25) {
+        const dirSign = car.speed >= 0 ? 1 : -1;
+        car.rot += steer * 2.2 * dirSign * dt;
+      }
+      car.pos.x += Math.sin(car.rot) * car.speed * dt;
+      car.pos.z += Math.cos(car.rot) * car.speed * dt;
+      car.pos.x = THREE.MathUtils.clamp(car.pos.x, -110, 110);
+      car.pos.z = THREE.MathUtils.clamp(car.pos.z, -110, 110);
+      resolveCollisions(car.pos, 1.45);
 
-    let mx = ((keys['KeyD'] || padInput.r) ? 1 : 0) - ((keys['KeyA'] || padInput.l) ? 1 : 0);
-    let mz = ((keys['KeyS'] || padInput.b) ? 1 : 0) - ((keys['KeyW'] || padInput.f) ? 1 : 0);
-    const len = Math.hypot(mx, mz);
-    if (len > 1) { mx /= len; mz /= len; }
+      car.mesh.position.copy(car.pos);
+      car.mesh.rotation.y = car.rot;
+      for (let w = 0; w < car.mesh.userData.wheels.length; w++) {
+        car.mesh.userData.wheels[w].rotation.x += car.speed * dt * 2.2;
+      }
 
-    const running = !!(keys['ShiftLeft'] || keys['ShiftRight']);
-    const speed = state.primal ? (running ? 11 : 7) : (running ? 7 : 4.3);
+      // Atropelar caçadores com o carro
+      for (let i = 0; i < hunters.length; i++) {
+        const h = hunters[i];
+        if (h.hp > 0 && Math.abs(car.speed) > 6 && h.mesh.position.distanceTo(car.pos) < 2.6) {
+          h.hp = 0;
+          h.mesh.visible = false;
+          addFury(10);
+        }
+      }
 
-    const fwd = new THREE.Vector3(Math.sin(camYaw), 0, Math.cos(camYaw));
-    const right = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
-    const move = fwd.multiplyScalar(-mz).addScaledVector(right, mx);
-
-    if (move.lengthSq() > 0.001) {
-      player.position.addScaledVector(move, speed * dt);
-      const targetRot = Math.atan2(move.x, move.z);
-      let diff = targetRot - player.rotation.y;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      player.rotation.y += diff * Math.min(1, dt * 14);
-
-      state.stepPhase += dt * speed * 1.9;
-      const sw = Math.sin(state.stepPhase) * 0.55;
-      player.userData.legL.rotation.x = sw;
-      player.userData.legR.rotation.x = -sw;
-      player.userData.armL.rotation.x = -sw * 0.7;
-      if (state.atk <= 0) player.userData.armR.rotation.x = sw * 0.7;
+      player.position.copy(car.pos);
+      camYaw = THREE.MathUtils.lerp(camYaw, car.rot, dt * 3);
     } else {
-      player.userData.legL.rotation.x *= 0.8;
-      player.userData.legR.rotation.x *= 0.8;
-      player.userData.armL.rotation.x *= 0.8;
-      if (state.atk <= 0) player.userData.armR.rotation.x *= 0.8;
+      // Jogador a pé
+      camYaw += turn * 2.2 * dt;
+      let mx = ((keys['KeyD'] || padInput.r) ? 1 : 0) - ((keys['KeyA'] || padInput.l) ? 1 : 0);
+      let mz = ((keys['KeyS'] || padInput.b) ? 1 : 0) - ((keys['KeyW'] || padInput.f) ? 1 : 0);
+      const len = Math.hypot(mx, mz);
+      if (len > 1) { mx /= len; mz /= len; }
+
+      speed = state.primal ? (running ? 11.5 : 7.5) : (running ? 7 : 4.4);
+      const fwd = new THREE.Vector3(Math.sin(camYaw), 0, Math.cos(camYaw));
+      const right = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
+      const move = fwd.multiplyScalar(-mz).addScaledVector(right, mx);
+
+      if (move.lengthSq() > 0.001) {
+        moving = true;
+        player.position.addScaledVector(move, speed * dt);
+        const targetRot = Math.atan2(move.x, move.z);
+        let diff = targetRot - player.rotation.y;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        player.rotation.y += diff * Math.min(1, dt * 14);
+      }
+
+      state.vy -= 24 * dt;
+      player.position.y += state.vy * dt;
+      if (player.position.y <= 0) {
+        if (!state.onGround && state.vy < -5) state.landingTimer = 0.18;
+        player.position.y = 0;
+        state.vy = 0;
+        state.onGround = true;
+      }
+
+      resolveCollisions(player.position);
+      animatePlayer(dt, speed, moving, turn);
     }
 
-    state.vy -= 24 * dt;
-    player.position.y += state.vy * dt;
-    if (player.position.y <= 0) {
-      player.position.y = 0;
-      state.vy = 0;
-      state.onGround = true;
-    }
-
-    resolveCollisions(player.position);
-
-    if (state.atk > 0) {
-      state.atk -= dt;
-      player.userData.armR.rotation.x = -1.7 * Math.sin((state.atk / 0.3) * Math.PI);
-    }
-
+    // IA de caçadores
     for (let i = 0; i < hunters.length; i++) {
       const h = hunters[i];
       if (h.hp <= 0) continue;
       const dist = h.mesh.position.distanceTo(player.position);
-      const sight = state.primal ? 15 : 5;
-      if (dist < sight) h.alert = 3;
+      const sight = (state.primal ? 16 : 6) + state.wanted * 4;
+      if (dist < sight) h.alert = 3.5;
 
       if (h.alert > 0) {
         h.alert -= dt;
@@ -648,25 +942,28 @@ function loop(now) {
         toP.y = 0;
         if (toP.length() > 0.2) {
           toP.normalize();
-          h.mesh.position.addScaledVector(toP, 4.1 * dt);
+          h.mesh.position.addScaledVector(toP, (4.0 + state.wanted * 0.25) * dt);
           h.mesh.rotation.y = Math.atan2(toP.x, toP.z);
         }
-        if (dist < 1.8) {
-          state.hp = Math.max(0, state.hp - 15 * dt);
+        if (state.inCarIndex < 0 && dist < 1.8) {
+          state.hp = Math.max(0, state.hp - 14 * dt);
           refreshHud();
         }
       } else {
         h.dir += 0.45 * dt;
-        h.mesh.position.x += Math.sin(h.dir) * 1.4 * dt;
-        h.mesh.position.z += Math.cos(h.dir) * 1.4 * dt;
+        h.mesh.position.x += Math.sin(h.dir) * 1.5 * dt;
+        h.mesh.position.z += Math.cos(h.dir) * 1.5 * dt;
         h.mesh.rotation.y = h.dir;
       }
       resolveCollisions(h.mesh.position);
     }
+
+    animateNpcs(dt);
   }
 
-  const distCam = 5.6;
-  const target = new THREE.Vector3(player.position.x, player.position.y + 1.4, player.position.z);
+  // Câmera em terceira pessoa (mais afastada no carro)
+  const distCam = state.inCarIndex >= 0 ? 8.5 : 5.6;
+  const target = new THREE.Vector3(player.position.x, player.position.y + (state.inCarIndex >= 0 ? 1.8 : 1.4), player.position.z);
   const offset = new THREE.Vector3(
     Math.sin(camYaw) * Math.cos(camPitch) * distCam,
     Math.sin(camPitch) * distCam,
